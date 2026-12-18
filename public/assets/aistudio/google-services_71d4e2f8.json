@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "812299047012",
+    "project_id": "kishan-92323",
+    "storage_bucket": "kishan-92323.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:812299047012:android:63f439e272966265838f71",
+        "android_client_info": {
+          "package_name": "com.aistudio.kisanbazaar.vkmrqp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "812299047012-ive944gsbc766erm4o0ul47r5hfclomh.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCwYNdG3qBaHet-KAiIEQsNEmrmLNUb5WM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "812299047012-ive944gsbc766erm4o0ul47r5hfclomh.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

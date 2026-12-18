@@ -1,0 +1,196 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.farmerName is string && data.farmerName.size() >= 1 && data.farmerName.size() <= 80 &&
+             data.phone is string && data.phone.size() <= 15 &&
+             data.languageCode in ['hi', 'en', 'te', 'mr'] &&
+             data.state is string && data.state.size() >= 1 && data.state.size() <= 80 &&
+             data.district is string && data.district.size() >= 1 && data.district.size() <= 80 &&
+             data.block is string && data.block.size() >= 1 && data.block.size() <= 80 &&
+             data.panchayat is string && data.panchayat.size() >= 1 && data.panchayat.size() <= 80 &&
+             data.village is string && data.village.size() >= 1 && data.village.size() <= 80 &&
+             data.latitude is number && data.latitude >= -90 && data.latitude <= 90 &&
+             data.longitude is number && data.longitude >= -180 && data.longitude <= 180 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUserListing(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.titleHi is string && data.titleHi.size() >= 1 && data.titleHi.size() <= 160 &&
+             data.titleEn is string && data.titleEn.size() >= 1 && data.titleEn.size() <= 160 &&
+             data.categoryId in ['CROPS', 'LIVESTOCK', 'MACHINERY', 'LAND', 'SEEDS'] &&
+             data.modeId in ['SELL', 'RENT'] &&
+             data.priceRupees is int && data.priceRupees > 0 && data.priceRupees <= 100000000 &&
+             data.priceUnitHi is string && data.priceUnitHi.size() >= 1 && data.priceUnitHi.size() <= 60 &&
+             data.quantityHi is string && data.quantityHi.size() <= 100 &&
+             data.descriptionHi is string && data.descriptionHi.size() <= 1000 &&
+             data.sellerName is string && data.sellerName.size() >= 1 && data.sellerName.size() <= 80 &&
+             data.phone is string && data.phone.size() >= 10 && data.phone.size() <= 15 &&
+             data.state is string && data.state.size() >= 1 && data.state.size() <= 80 &&
+             data.district is string && data.district.size() >= 1 && data.district.size() <= 80 &&
+             data.block is string && data.block.size() >= 1 && data.block.size() <= 80 &&
+             data.panchayat is string && data.panchayat.size() >= 1 && data.panchayat.size() <= 80 &&
+             data.village is string && data.village.size() >= 1 && data.village.size() <= 80 &&
+             data.latitude is number && data.latitude >= -90 && data.latitude <= 90 &&
+             data.longitude is number && data.longitude >= -180 && data.longitude <= 180 &&
+             (!('drawableKey' in data) || (data.drawableKey is string && data.drawableKey.size() <= 64)) &&
+             data.photoUris is list && data.photoUris.size() <= 6 &&
+             (data.photoUris.size() == 0 || data.photoUris[0] is string) &&
+             data.sold is bool &&
+             (!('moderationStatus' in data) || data.moderationStatus in ['APPROVED', 'PENDING', 'REJECTED']) &&
+             (!('moderationReason' in data) || (data.moderationReason is string && data.moderationReason.size() <= 300)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidSavedListingRef(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.listingId is string && isValidId(data.listingId) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidDoctorLog(data, userId) {
+      return data.userId is string && data.userId == userId &&
+             data.targetType in ['CROP', 'LIVESTOCK'] &&
+             data.diseaseName is string && data.diseaseName.size() >= 1 && data.diseaseName.size() <= 200 &&
+             data.cause is string && data.cause.size() >= 1 && data.cause.size() <= 800 &&
+             data.medicineAndDosage is string && data.medicineAndDosage.size() >= 1 && data.medicineAndDosage.size() <= 1000 &&
+             data.preventionTip is string && data.preventionTip.size() >= 1 && data.preventionTip.size() <= 800 &&
+             data.urgency is string && data.urgency.size() >= 1 && data.urgency.size() <= 60 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'farmerName', 'phone', 'languageCode',
+                         'state', 'district', 'block', 'panchayat', 'village',
+                         'latitude', 'longitude', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'farmerName', 'phone', 'languageCode',
+                         'state', 'district', 'block', 'panchayat', 'village',
+                         'latitude', 'longitude', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidUserProfile(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'farmerName', 'phone', 'languageCode',
+                         'state', 'district', 'block', 'panchayat', 'village',
+                         'latitude', 'longitude', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /listings/{listingId} {
+        allow get: if isOwner(userId) && isValidId(listingId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(listingId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'titleHi', 'titleEn', 'categoryId', 'modeId',
+                           'priceRupees', 'priceUnitHi', 'quantityHi', 'descriptionHi',
+                           'sellerName', 'phone', 'state', 'district', 'block',
+                           'panchayat', 'village', 'latitude', 'longitude',
+                           'photoUris', 'sold', 'moderationStatus', 'moderationReason',
+                           'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'titleHi', 'titleEn', 'categoryId', 'modeId',
+                           'priceRupees', 'priceUnitHi', 'quantityHi', 'descriptionHi',
+                           'sellerName', 'phone', 'state', 'district', 'block',
+                           'panchayat', 'village', 'latitude', 'longitude',
+                           'drawableKey', 'photoUris', 'sold', 'moderationStatus',
+                           'moderationReason', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidUserListing(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(listingId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidUserListing(incoming(), userId) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'titleHi', 'titleEn', 'priceRupees', 'priceUnitHi',
+                           'quantityHi', 'descriptionHi', 'sold',
+                           'moderationStatus', 'moderationReason', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(listingId);
+      }
+
+      match /saved_listings/{listingId} {
+        allow get: if isOwner(userId) && isValidId(listingId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(listingId) &&
+                         incoming().keys().hasAll(['userId', 'listingId', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'listingId', 'createdAt']) &&
+                         isValidSavedListingRef(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(listingId);
+      }
+
+      match /doctor_logs/{logId} {
+        allow get: if isOwner(userId) && isValidId(logId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(logId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'targetType', 'diseaseName', 'cause',
+                           'medicineAndDosage', 'preventionTip', 'urgency', 'createdAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'targetType', 'diseaseName', 'cause',
+                           'medicineAndDosage', 'preventionTip', 'urgency', 'createdAt'
+                         ]) &&
+                         isValidDoctorLog(incoming(), userId);
+
+        allow update: if false;
+        allow delete: if isOwner(userId) && isValidId(logId);
+      }
+    }
+  }
+}

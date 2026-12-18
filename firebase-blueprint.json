@@ -1,0 +1,261 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Farmer profile, preferred language, mobile contact, and village location.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase Auth UID matching document ID."
+        },
+        "farmerName": {
+          "type": "string",
+          "description": "Display name of the farmer."
+        },
+        "phone": {
+          "type": "string",
+          "description": "10-digit Indian mobile/WhatsApp number."
+        },
+        "languageCode": {
+          "type": "string",
+          "enum": ["hi", "en", "te", "mr"],
+          "description": "Selected UI language code."
+        },
+        "state": {
+          "type": "string",
+          "description": "Indian state name."
+        },
+        "district": {
+          "type": "string",
+          "description": "District name."
+        },
+        "block": {
+          "type": "string",
+          "description": "Block/Tehsil name."
+        },
+        "panchayat": {
+          "type": "string",
+          "description": "Gram Panchayat name."
+        },
+        "village": {
+          "type": "string",
+          "description": "Village name."
+        },
+        "latitude": {
+          "type": "number",
+          "description": "Village latitude."
+        },
+        "longitude": {
+          "type": "number",
+          "description": "Village longitude."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation (FieldValue.serverTimestamp())."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update (FieldValue.serverTimestamp())."
+        }
+      },
+      "required": [
+        "userId",
+        "farmerName",
+        "phone",
+        "languageCode",
+        "state",
+        "district",
+        "block",
+        "panchayat",
+        "village",
+        "latitude",
+        "longitude",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserListing": {
+      "title": "UserListing",
+      "description": "Marketplace listing authored by the farmer.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID."
+        },
+        "titleHi": {
+          "type": "string",
+          "description": "Listing title in Hindi/local language."
+        },
+        "titleEn": {
+          "type": "string",
+          "description": "Listing title in English."
+        },
+        "categoryId": {
+          "type": "string",
+          "enum": ["CROPS", "LIVESTOCK", "MACHINERY", "LAND", "SEEDS"],
+          "description": "Marketplace category ID."
+        },
+        "modeId": {
+          "type": "string",
+          "enum": ["SELL", "RENT"],
+          "description": "Sell or Rent mode."
+        },
+        "priceRupees": {
+          "type": "integer",
+          "description": "Price in INR."
+        },
+        "priceUnitHi": {
+          "type": "string",
+          "description": "Price unit label."
+        },
+        "quantityHi": {
+          "type": "string",
+          "description": "Quantity or condition note."
+        },
+        "descriptionHi": {
+          "type": "string",
+          "description": "Item description."
+        },
+        "sellerName": {
+          "type": "string",
+          "description": "Seller name."
+        },
+        "phone": {
+          "type": "string",
+          "description": "Seller 10-digit mobile number."
+        },
+        "state": { "type": "string" },
+        "district": { "type": "string" },
+        "block": { "type": "string" },
+        "panchayat": { "type": "string" },
+        "village": { "type": "string" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "drawableKey": {
+          "type": "string",
+          "description": "Optional fallback drawable key."
+        },
+        "photoUris": {
+          "type": "array",
+          "description": "Up to 6 local photo URI strings."
+        },
+        "sold": {
+          "type": "boolean",
+          "description": "Whether the item has been marked as sold."
+        },
+        "moderationStatus": {
+          "type": "string",
+          "enum": ["APPROVED", "PENDING", "REJECTED"],
+          "description": "AI agricultural content moderation status."
+        },
+        "moderationReason": {
+          "type": "string",
+          "description": "Reason for approval, pending review, or rejection."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp on update."
+        }
+      },
+      "required": [
+        "userId",
+        "titleHi",
+        "titleEn",
+        "categoryId",
+        "modeId",
+        "priceRupees",
+        "priceUnitHi",
+        "quantityHi",
+        "descriptionHi",
+        "sellerName",
+        "phone",
+        "state",
+        "district",
+        "block",
+        "panchayat",
+        "village",
+        "latitude",
+        "longitude",
+        "photoUris",
+        "sold",
+        "moderationStatus",
+        "moderationReason",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedListingRef": {
+      "title": "SavedListingRef",
+      "description": "Reference to a bookmarked marketplace listing.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "listingId": { "type": "string" },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["userId", "listingId", "createdAt"]
+    },
+    "DoctorLog": {
+      "title": "DoctorLog",
+      "description": "Saved AI Crop or Livestock Doctor diagnosis report.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "targetType": {
+          "type": "string",
+          "enum": ["CROP", "LIVESTOCK"]
+        },
+        "diseaseName": { "type": "string" },
+        "cause": { "type": "string" },
+        "medicineAndDosage": { "type": "string" },
+        "preventionTip": { "type": "string" },
+        "urgency": { "type": "string" },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "targetType",
+        "diseaseName",
+        "cause",
+        "medicineAndDosage",
+        "preventionTip",
+        "urgency",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private farmer profile and village settings."
+    },
+    "/users/{userId}/listings/{listingId}": {
+      "schema": { "$ref": "#/entities/UserListing" },
+      "description": "Listings authored by the farmer."
+    },
+    "/users/{userId}/saved_listings/{listingId}": {
+      "schema": { "$ref": "#/entities/SavedListingRef" },
+      "description": "Bookmarked listing IDs for the farmer."
+    },
+    "/users/{userId}/doctor_logs/{logId}": {
+      "schema": { "$ref": "#/entities/DoctorLog" },
+      "description": "AI Crop & Livestock Doctor diagnosis history."
+    }
+  }
+}

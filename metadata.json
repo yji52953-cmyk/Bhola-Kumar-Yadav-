@@ -1,0 +1,6 @@
+{
+  "name": "Kisan Bazaar",
+  "description": "Smart Agri-Marketplace and AI Crop & Livestock Doctor for Indian farmers with Hindi/multilingual support, village-level listings, machinery rental, seeds & fertilizers, and Gemini AI search & vision diagnosis.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
